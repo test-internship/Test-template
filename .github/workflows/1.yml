@@ -14,12 +14,8 @@ jobs:
         project: ["1"]
         include:
           - project: "1"
-            docker_context_path: "./1"
+            docker_context_path: "./"
             dockerfile_path: "./Dockerfile"
-            dot_env_file_testing: |
-              1
-            dot_env_file_production: |
-              1
 
     permissions:
       contents: read
@@ -34,8 +30,6 @@ jobs:
       image_registry_username: ${{ vars.IMAGE_REGISTRY_USERNAME }}
       docker_context_path: ${{ matrix.docker_context_path }}
       dockerfile_path: ${{ matrix.dockerfile_path }}
-      dot_env_file_testing: ${{ matrix.dot_env_file_testing }}
-      dot_env_file_production: ${{ matrix.dot_env_file_production }}
 
 
   deploy-to-ec2:
@@ -46,13 +40,8 @@ jobs:
         project: ["1"]
         include:
           - project: "1"
-            command: "1"
-            port: "1"
-            docker_network: "1"
-            mount_path: "1"
+            port: "2"
             enable_gpu: false
-            log_driver: "json-file"
-            log_driver_options: "1"
     permissions:
       contents: read
       packages: write
@@ -65,11 +54,11 @@ jobs:
       version: ${{ needs.build-and-push-dockerimages.outputs.version }}
       cluster_environment: ${{ needs.build-and-push-dockerimages.outputs.cluster_environment }}
       commit_id: ${{ needs.build-and-push-dockerimages.outputs.commit_id }}
-      aws_region: "1"
-      jenkins_jobs: "1"
+      aws_region: "2"
+      jenkins_jobs: "2"
       workflows_release: "v3.0.1"
-      codeowners_email_ids: "1"
-      devops_stakeholders_email_ids: "1"
+      codeowners_email_ids: "2"
+      devops_stakeholders_email_ids: "2"
       command: ${{ matrix.command || '' }}
       port: ${{ matrix.port }}
       docker_network: ${{ matrix.docker_network || '' }}
