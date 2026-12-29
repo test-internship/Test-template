@@ -1,0 +1,86 @@
+name: "Build & Publish Image"
+
+on:
+  push:
+    tags:
+      - v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+
+      - v[0-9]+.[0-9]+.[0-9]+
+
+jobs:
+  build-and-push-dockerimages:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ["1"]
+        include:
+          - project: "1"
+            docker_context_path: "./1"
+            dockerfile_path: "./Dockerfile"
+            dot_env_file_testing: |
+              1
+            dot_env_file_production: |
+              1
+
+    permissions:
+      contents: read
+      packages: write
+    secrets:
+      IMAGE_REGISTRY_PASSWORD: ${{ secrets.IMAGE_REGISTRY_PASSWORD }}
+
+    uses: Calance-US/calance-workflows/.github/workflows/build.yml@v3.0.1
+    with:
+      image_name: test-internship/Test-template-${{ matrix.project }}
+      image_registry: ${{ vars.IMAGE_REGISTRY }}
+      image_registry_username: ${{ vars.IMAGE_REGISTRY_USERNAME }}
+      docker_context_path: ${{ matrix.docker_context_path }}
+      dockerfile_path: ${{ matrix.dockerfile_path }}
+      dot_env_file_testing: ${{ matrix.dot_env_file_testing }}
+      dot_env_file_production: ${{ matrix.dot_env_file_production }}
+
+
+  deploy-to-ec2:
+    needs: build-and-push-dockerimages
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ["1"]
+        include:
+          - project: "1"
+            command: "1"
+            port: "1"
+            docker_network: "1"
+            mount_path: "1"
+            enable_gpu: false
+            log_driver: "json-file"
+            log_driver_options: "1"
+    permissions:
+      contents: read
+      packages: write
+
+    uses: Calance-US/calance-workflows/.github/workflows/deploy-ec2.yml@v3.0.1
+    with:
+      repository_name: ${{ github.event.repository.name }}
+      image_name: test-internship/Test-template-${{ matrix.project }}
+      image_registry: ${{ vars.IMAGE_REGISTRY }}
+      version: ${{ needs.build-and-push-dockerimages.outputs.version }}
+      cluster_environment: ${{ needs.build-and-push-dockerimages.outputs.cluster_environment }}
+      commit_id: ${{ needs.build-and-push-dockerimages.outputs.commit_id }}
+      aws_region: "1"
+      jenkins_jobs: "1"
+      workflows_release: "v3.0.1"
+      codeowners_email_ids: "1"
+      devops_stakeholders_email_ids: "1"
+      command: ${{ matrix.command || '' }}
+      port: ${{ matrix.port }}
+      docker_network: ${{ matrix.docker_network || '' }}
+      mount_path: ${{ matrix.mount_path || '' }}
+      enable_gpu: ${{ matrix.enable_gpu || false }}
+      log_driver: ${{ matrix.log_driver || '' }}
+      log_driver_options: ${{ matrix.log_driver_options || '' }}
+    secrets:
+      JENKINS_URL: ${{ secrets.JENKINS_URL }}
+      JENKINS_USER: ${{ secrets.JENKINS_USER }}
+      JENKINS_TOKEN: ${{ secrets.JENKINS_TOKEN }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
